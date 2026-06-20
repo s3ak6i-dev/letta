@@ -217,7 +217,7 @@ def generate_model_from_args_json_schema(schema: Dict[str, Any]) -> Type[BaseMod
             nested_models[name] = _create_model_from_schema(name, model_schema, nested_models)
 
     # Create and return the main model
-    return _create_model_from_schema(schema.get("title", "DynamicModel"), schema, nested_models)
+    return _create_model_from_schema(schema.get("title", "ToolArgs"), schema, nested_models)
 
 
 def _create_model_from_schema(

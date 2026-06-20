@@ -142,6 +142,19 @@ class ToolCreate(LettaBase):
             )
         return self
 
+    @model_validator(mode="after")
+    def ensure_args_json_schema_has_title(self):
+        """
+        Inject a default title into args_json_schema if missing.
+        Both generate_model_from_args_json_schema() and datamodel-code-generator
+        use the title field to name the generated Pydantic class. Without it they
+        default to different names ('DynamicModel' vs 'Model'), causing a NameError
+        at sandbox execution time.
+        """
+        if self.args_json_schema is not None and "title" not in self.args_json_schema:
+            self.args_json_schema = {**self.args_json_schema, "title": "ToolArgs"}
+        return self
+
     @classmethod
     def from_mcp(cls, mcp_server_name: str, mcp_tool: MCPTool) -> "ToolCreate":
         from letta.functions.helpers import generate_mcp_tool_wrapper
@@ -207,6 +220,20 @@ class ToolUpdate(LettaBase):
     # name: Optional[str] = Field(None, description="The name of the tool (must match the JSON schema name and source code function name).")
 
     model_config = ConfigDict(extra="ignore")  # Allows extra fields without validation errors
+
+    @model_validator(mode="after")
+    def ensure_args_json_schema_has_title(self):
+        """
+        Inject a default title into args_json_schema if missing.
+        Both generate_model_from_args_json_schema() and datamodel-code-generator
+        use the title field to name the generated Pydantic class. Without it they
+        default to different names ('DynamicModel' vs 'Model'), causing a NameError
+        at sandbox execution time.
+        """
+        if self.args_json_schema is not None and "title" not in self.args_json_schema:
+            self.args_json_schema = {**self.args_json_schema, "title": "ToolArgs"}
+        return self
+
     # TODO: Remove this, and clean usage of ToolUpdate everywhere else
 
 
